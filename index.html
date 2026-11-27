@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptLib — Bibliothèque de prompts prêts à copier-coller</title>
+  <style>
+    /* Variables Thème Clair (par défaut) */
+    :root, [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --status-ready-bg: #dcfce7;
+      --status-ready-text: #166534;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-toolbar: #1e293b;
+      --code-text: #f8fafc;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Variables Thème Sombre */
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --status-ready-bg: rgba(34, 197, 94, 0.15);
+      --status-ready-text: #4ade80;
+      --border: #1e293b;
+      --code-bg: #020617;
+      --code-toolbar: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Navigation multi-pages */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo span {
+      background: var(--primary);
+      color: white;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--primary);
+    }
+
+    /* Bouton Thème Clair/Sombre */
+    .theme-toggle {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 2.5rem;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Container général */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 2.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Grille des pages disponibles */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s, background-color 0.25s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .card.featured {
+      border: 2px solid var(--primary);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-category {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .card-status {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-ready {
+      background: var(--status-ready-bg);
+      color: var(--status-ready-text);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Section Prompt Vedette */
+    .prompt-showcase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 3rem;
+      transition: background-color 0.25s, border-color 0.25s;
+    }
+
+    .showcase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .showcase-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .tag {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+    }
+
+    /* Formulaire rapide de personnalisation des variables */
+    .customizer {
+      background: var(--surface-alt);
+      padding: 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .customizer-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .field input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    /* Bloc de code du prompt */
+    .prompt-box-wrapper {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .prompt-toolbar {
+      background: var(--code-toolbar);
+      color: #cbd5e1;
+      padding: 0.65rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .copy-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.45rem 0.95rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .copy-btn.copied {
+      background: var(--success) !important;
+      color: #ffffff;
+    }
+
+    pre.prompt-content {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1.5rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      max-height: 560px;
+      overflow-y: auto;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE & NAVIGATION MULTI-PAGES -->
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span>AI</span> PromptLib
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Navigation principale">
+          <ul>
+            <li><a href="index.html" class="active">Accueil</a></li>
+            <li><a href="#prompt-ldvelh">LDVELH & Éducation</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Changer de thème">
+          🌙 Mode sombre
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION HERO -->
+  <section class="hero">
+    <div class="hero-tag">Prompts structurés • Zéro configuration</div>
+    <h1>Des prompts experts, prêts à copier-coller.</h1>
+    <p>
+      Gagnez du temps avec des prompts testés, structurés et optimisés pour obtenir des résultats complets dès le premier essai.
+    </p>
+    <div class="hero-actions">
+      <a href="#prompt-ldvelh" class="btn btn-primary">Accéder au prompt LDVELH</a>
+    </div>
+  </section>
+
+  <!-- CATALOGUE DES PAGES DISPONIBLES -->
+  <main class="container">
+    <section id="catalogue">
+      <h2 class="section-title">Pages de prompts disponibles</h2>
+      <p class="section-subtitle">Accède directement aux prompts prêts à l'emploi.</p>
+
+      <div class="grid-cards">
+        <article class="card featured">
+          <div>
+            <div class="card-header">
+              <span class="card-category">Éducation & Création</span>
+              <span class="card-status status-ready">Disponible</span>
+            </div>
+            <h3>Livre Dont Vous Êtes le Héros (150 §)</h3>
+            <p>
+              Générateur complet d'aventure interactive de 150 paragraphes conforme au programme pHARe et EMC (du CE2 à la 3ème).
+            </p>
+          </div>
+          <a href="#prompt-ldvelh" class="card-link">Voir et copier le prompt →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROMPT #1 EN VEDETTE -->
+    <section id="prompt-ldvelh" class="prompt-showcase">
+      <div class="showcase-header">
+        <div>
+          <span class="card-category">Prompt #01 • Littérature & EMC</span>
+          <h2 class="section-title" style="margin-top: 0.25rem;">Générateur de Livre Dont Vous Êtes le Héros (150 paragraphes)</h2>
+          <p style="color: var(--text-muted); max-width: 720px;">
+            Conçu pour les enseignants et créateurs : génère un récit structuré prêt pour un parseur web, intégrant les postures du programme pHARe et 15 fins pédagogiques.
+          </p>
+          <div class="showcase-meta">
+            <span class="tag">Programme pHARe</span>
+            <span class="tag">EMC (CE2 → 3ème)</span>
+            <span class="tag">150 paragraphes</span>
+            <span class="tag">Google Docs</span>
+          </div>
+        </div>
+        <button type="button" class="copy-btn" id="copyBtnTop" onclick="copyPrompt('copyBtnTop')">
+          📋 Copier le prompt
+        </button>
+      </div>
+
+      <!-- Personnalisation rapide optionnelle -->
+      <div class="customizer">
+        <div class="customizer-title">⚡ Personnalisation rapide (optionnel — met à jour le prompt en direct)</div>
+        <div class="customizer-grid">
+          <div class="field">
+            <label for="inputNiveau">Niveau scolaire</label>
+            <input type="text" id="inputNiveau" placeholder="Ex. : CM2 ou 5ème" oninput="updatePromptText()">
+          </div>
+          <div class="field">
+            <label for="inputTitre">Titre du livre</label>
+            <input type="text" id="inputTitre" placeholder="Ex. : Le couloir des chuchotements" oninput="updatePromptText()">
+          </div>
+          <div class="field">
+            <label for="inputContexte">Contexte & scénario</label>
+            <input type="text" id="inputContexte" placeholder="Ex. : Cour de récréation, rumeur sur un élève..." oninput="updatePromptText()">
+          </div>
+          <div class="field">
+            <label for="inputObjectif">Objectif pédagogique</label>
+            <input type="text" id="inputObjectif" placeholder="Ex. : Comprendre l'effet de meute..." oninput="updatePromptText()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone d'affichage du prompt -->
+      <div class="prompt-box-wrapper">
+        <div class="prompt-toolbar">
+          <span>Prompt complet prêt à l'emploi</span>
+          <button type="button" class="copy-btn" id="copyBtnBar" onclick="copyPrompt('copyBtnBar')">
+            📋 Copier le prompt
+          </button>
+        </div>
+        <pre class="prompt-content" id="promptDisplay"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer>
+    <p>PromptLib — Collection de prompts structurés prêts à copier-coller.</p>
+  </footer>
+
+  <script>
+    /* --- GESTION DU THÈME CLAIR / SOMBRE --- */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const toggleBtn = document.getElementById('themeToggle');
+      if (theme === 'dark') {
+        toggleBtn.innerHTML = '☀️ Mode clair';
+      } else {
+        toggleBtn.innerHTML = '🌙 Mode sombre';
+      }
+      try {
+        localStorage.setItem('promptlib-theme', theme);
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    }
+
+    (function initTheme() {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('promptlib-theme');
+      } catch (e) {}
+
+      if (savedTheme) {
+        applyTheme(savedTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      }
+    })();
+
+    /* --- TEXTE DU PROMPT --- */
+    const rawPromptTemplate = `Tu es un auteur de littérature jeunesse spécialisé dans les « Livres Dont Vous Êtes le Héros » (LDVELH) et un expert pédagogique de l'Éducation nationale française (programme pHARe de lutte contre le harcèlement scolaire et Enseignement Moral et Civique).
+
+Rédige un livre interactif complet de **150 paragraphes** dans un document Google Docs intitulé : \`LDVELH {{NIVEAU_DOC}} - {{TITRE_DOC}} (150 paragraphes)\`.
+
+### 1. PARAMÈTRES DU LIVRE À GÉNÉRER
+- **Niveau scolaire** : {{NIVEAU_PARAM}}
+- **Titre du livre** : {{TITRE_PARAM}}
+- **Contexte & scénario** : {{CONTEXTE_PARAM}}
+- **Objectif pédagogique (EMC / pHARe)** : {{OBJECTIF_PARAM}}
+
+---
+
+### 2. RÈGLES DE STRUCTURE ET SYNTAXE DU PARSEUR WEB (IMPÉRATIF)
+Pour que le livre soit importé sans erreur dans l'application web, respecte strictement ce format :
+1. **En-tête du document** :
+  - \`# **{{TITRE_HEADER}}**\`
+  - \`*Une histoire interactive sur [thème]*\`
+  - Une courte section **Introduction & Règles du jeu** adaptée à l'âge des élèves (ton bienveillant et immersif pour l'école primaire ; ton réaliste, crédible et non infantilisant pour le collège), se terminant par : \`Pour commencer l'aventure, rends-toi au numéro **1**.\`
+2. **Numérotation des paragraphes** :
+  - Chaque paragraphe de **1** à **150** commence sur une nouvelle ligne par son numéro seul en gras : **\`1\`**, **\`2\`**, **\`3\`**... jusqu'à **\`150\`**.
+  - Narration à la deuxième personne du singulier (**« Tu »**) du point de vue d'un élève témoin ou acteur de la classe.
+3. **Syntaxe stricte des choix (Paragraphes 1 à 135)** :
+  - Chaque paragraphe de **1 à 135** se termine obligatoirement par **exactement 3 choix**, formulés sur ce modèle précis :
+     \`- Si tu [action précise], rends-toi au **XX**.\`
+- **Mélange aléatoirement l'ordre des 3 postures** à chaque paragraphe (ne jamais mettre toujours la bonne réponse en 1er ou en 3e) :
+  1. *Posture passive / conformiste* : ignorer, se taire, suivre l'effet de meute, minimiser (« c'est juste pour rigoler »).
+  2. *Posture maladroite / impulsive* : accuser sans preuve, répondre par l'insulte ou la force, humilier publiquement, vouloir se venger seul.
+  3. *Posture citoyenne / bienveillante* : soutenir la victime, vérifier les faits, conserver les preuves, dialoguer calmement et alerter un adulte de confiance.
+4. **Cohérence de l'arborescence** :
+- Tous les paragraphes de **2 à 150** doivent être atteignables (aucun numéro orphelin, aucun lien mort au-delà de 150).
+
+---
+
+### 3. ARCHITECTURE DES 15 FINS PÉDAGOGIQUES (PARAGRAPHES 136 À 150)
+Les paragraphes **136 à 150** ne contiennent **aucun choix**. Chaque fin comporte le récit du dénouement, un **Message pédagogique** clair adapté au niveau scolaire, et la mention \`--- FIN DU RÉCIT — N'hésite pas à rejouer pour explorer d'autres parcours ! ---\` :
+- **Paragraphes 136 à 140 — FIN A (Négative : Inaction / Soumission / Loi du silence)** : Le témoin a détourné le regard, suivi le groupe ou minimisé la situation. Le harcèlement ou l'exclusion s'installe et isole la victime.
+- **Paragraphes 141 à 145 — FIN B (Mitigée : Maladresse / Impulsivité / Vengeance contre-productive)** : Le témoin a voulu agir mais s'y est pris par l'agressivité, la vengeance ou l'accusation sans preuve, créant de nouveaux conflits ou des sanctions mutuelles.
+- **Paragraphes 146 à 150 — FIN C (Positive : Alliance juste / Réflexe citoyen / Entraide)** : Le témoin a protégé la victime, coopéré avec les adultes de l'établissement (enseignant, CPE, surveillants) et mobilisé le collectif (charte, ambassadeurs pHARe, inclusion).
+
+---
+
+### 4. CLÔTURE PÉDAGOGIQUE ET QUALITÉ DE LANGUE
+- **Encadré final** : Après le paragraphe **150**, ajoute une section **\`Pour en discuter en classe (Questions de débat EMC / pHARe)\`** contenant **4 questions ouvertes** adaptées au niveau **{{NIVEAU_FOOTER}}** pour animer le débat après la lecture, suivie de : \`--- FIN DU LIVRE (150 paragraphes complets) ---\`.
+- **Orthographe et grammaire irréprochables** : Vérifie systématiquement la conjugaison à la 2e personne du singulier (ex. : *tu cries, tu accuses, tu rejettes, tu continues*), les accords et l'absence totale de coquilles ou de mots anglais.
+- **Méthode de rédaction** : Procède par blocs successifs de 30 paragraphes (**1-30**, **31-60**, **61-90**, **91-120**, **121-150**) en assurant une continuité chronologique parfaite (Jour 1, Jour 2, Jour 3) et un raccord exact des numéros entre chaque bloc. Commence dès maintenant par l'introduction et le **Bloc 1 (paragraphes 1 à 30)**.`;
+
+    function updatePromptText() {
+      const niveau = document.getElementById('inputNiveau').value.trim();
+      const titre = document.getElementById('inputTitre').value.trim();
+      const contexte = document.getElementById('inputContexte').value.trim();
+      const objectif = document.getElementById('inputObjectif').value.trim();
+
+      const rendered = rawPromptTemplate
+        .replace('{{NIVEAU_DOC}}', niveau || '[NIVEAU]')
+        .replace('{{TITRE_DOC}}', titre || '[TITRE]')
+        .replace('{{NIVEAU_PARAM}}', niveau || '[Ex. : CE2 / CM1 / CM2 / 6ème / 5ème / 4ème / 3ème]')
+        .replace('{{TITRE_PARAM}}', titre || '[Ex. : Le couloir des chuchotements]')
+        .replace('{{CONTEXTE_PARAM}}', contexte || '[Ex. : École ou collège, personnages, élément déclencheur, point de vue d\'un élève témoin]')
+        .replace('{{OBJECTIF_PARAM}}', objectif || '[Ex. : Comprendre l\'effet de meute, oser alerter un adulte de confiance, développer l\'empathie]')
+        .replace('{{TITRE_HEADER}}', titre || '[TITRE]')
+        .replace('{{NIVEAU_FOOTER}}', niveau || '[NIVEAU]');
+
+      document.getElementById('promptDisplay').textContent = rendered;
+    }
+
+    /* --- FONCTION DE COPIE ROBUSTE --- */
+    function fallbackCopyText(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.top = '0';
+      textArea.style.left = '0';
+      textArea.style.width = '2em';
+      textArea.style.height = '2em';
+      textArea.style.padding = '0';
+      textArea.style.border = 'none';
+      textArea.style.outline = 'none';
+      textArea.style.boxShadow = 'none';
+      textArea.style.background = 'transparent';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      let successful = false;
+      try {
+        successful = document.execCommand('copy');
+      } catch (err) {
+        successful = false;
+      }
+      document.body.removeChild(textArea);
+      return successful;
+    }
+
+    function showCopySuccess(btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const originalText = '📋 Copier le prompt';
+      btn.innerHTML = '✅ Prompt copié !';
+      btn.classList.add('copied');
+
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.classList.remove('copied');
+      }, 2200);
+    }
+
+    function copyPrompt(btnId) {
+      const textToCopy = document.getElementById('promptDisplay').textContent;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => showCopySuccess(btnId))
+          .catch(() => {
+            if (fallbackCopyText(textToCopy)) {
+              showCopySuccess(btnId);
+            }
+          });
+      } else {
+        if (fallbackCopyText(textToCopy)) {
+          showCopySuccess(btnId);
+        }
+      }
+    }
+
+    updatePromptText();
+  </script>
+</body>
+</html>
